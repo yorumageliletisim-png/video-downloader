@@ -16,7 +16,15 @@ if (fs.existsSync(DIST)) {
 
 const YT_DLP = process.env.YT_DLP_PATH || path.join(__dirname, 'yt-dlp')
 const FFMPEG = (() => {
-  try { return require('ffmpeg-static') } catch { return null }
+  try {
+    const p = require('ffmpeg-static')
+    fs.chmodSync(p, 0o755)
+    console.log('ffmpeg yolu:', p)
+    return p
+  } catch (e) {
+    console.log('ffmpeg-static yüklenemedi:', e.message)
+    return null
+  }
 })()
 
 function runYtDlp(args) {
@@ -77,6 +85,7 @@ app.post('/api/download', async (req, res) => {
 
   try {
     const ffmpegArgs = FFMPEG ? ['--ffmpeg-location', FFMPEG] : []
+    console.log('yt-dlp args:', [...ffmpegArgs, '-f', formatId])
     const args = audioOnly
       ? ['-f', 'bestaudio', '-x', '--audio-format', 'mp3', ...ffmpegArgs, '-o', outTemplate, '--no-playlist', url]
       : ['-f', `${formatId}+bestaudio/best`, ...ffmpegArgs, '-o', outTemplate, '--no-playlist', '--merge-output-format', 'mp4', url]
