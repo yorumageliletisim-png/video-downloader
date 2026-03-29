@@ -1,0 +1,12 @@
+services:
+  - type: web
+    name: video-downloader
+    env: node
+    buildCommand: |
+      curl -L https://github.com/yt-dlp/yt-dlp/releases/latest/download/yt-dlp_linux -o server/yt-dlp && chmod +x server/yt-dlp && cd server && npm install && cd .. && npm install && npm run build
+    startCommand: node server/index.js
+    envVars:
+      - key: NODE_ENV
+        value: production
+      - key: YT_DLP_PATH
+        value: ./server/yt-dlp
