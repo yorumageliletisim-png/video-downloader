@@ -36,14 +36,22 @@ function runYtDlp(args) {
   })
 }
 
+function isYoutube(url) {
+  return url.includes('youtube.com') || url.includes('youtu.be')
+}
+
 app.post('/api/info', async (req, res) => {
   const { url } = req.body
   if (!url) return res.status(400).json({ error: 'URL gerekli' })
 
   try {
+    const extraArgs = isYoutube(url)
+      ? ['--extractor-args', 'youtube:player_client=ios,android', '--no-check-certificates']
+      : []
     const raw = await runYtDlp([
       '--dump-json',
       '--no-playlist',
+      ...extraArgs,
       url,
     ])
     const info = JSON.parse(raw)
@@ -85,9 +93,12 @@ app.post('/api/download', async (req, res) => {
 
   try {
     const ffmpegArgs = FFMPEG ? ['--ffmpeg-location', FFMPEG] : []
+    const ytArgs = isYoutube(url)
+      ? ['--extractor-args', 'youtube:player_client=ios,android', '--no-check-certificates']
+      : []
     const args = audioOnly
-      ? ['-f', 'bestaudio', '-x', '--audio-format', 'mp3', ...ffmpegArgs, '-o', outTemplate, '--no-playlist', url]
-      : ['-f', formatId || 'best', '-o', outTemplate, '--no-playlist', url]
+      ? ['-f', 'bestaudio', '-x', '--audio-format', 'mp3', ...ffmpegArgs, ...ytArgs, '-o', outTemplate, '--no-playlist', url]
+      : ['-f', formatId || 'best', ...ffmpegArgs, ...ytArgs, '-o', outTemplate, '--no-playlist', url]
 
     await new Promise((resolve, reject) => {
       const proc = spawn(YT_DLP, args)
