@@ -49,7 +49,7 @@ app.post('/api/info', async (req, res) => {
     const info = JSON.parse(raw)
 
     const formats = (info.formats || [])
-      .filter(f => f.vcodec !== 'none' || f.acodec !== 'none')
+      .filter(f => f.vcodec !== 'none' && f.acodec !== 'none')
       .filter(f => f.ext !== 'mhtml')
       .map(f => ({
         format_id: f.format_id,
@@ -87,7 +87,7 @@ app.post('/api/download', async (req, res) => {
     const ffmpegArgs = FFMPEG ? ['--ffmpeg-location', FFMPEG] : []
     const args = audioOnly
       ? ['-f', 'bestaudio', '-x', '--audio-format', 'mp3', ...ffmpegArgs, '-o', outTemplate, '--no-playlist', url]
-      : ['-f', `${formatId}+bestaudio/${formatId}/best`, ...ffmpegArgs, '-o', outTemplate, '--no-playlist', '--merge-output-format', 'mp4', url]
+      : ['-f', formatId || 'best', '-o', outTemplate, '--no-playlist', url]
 
     await new Promise((resolve, reject) => {
       const proc = spawn(YT_DLP, args)
