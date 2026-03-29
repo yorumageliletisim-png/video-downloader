@@ -15,6 +15,9 @@ if (fs.existsSync(DIST)) {
 }
 
 const YT_DLP = process.env.YT_DLP_PATH || path.join(__dirname, 'yt-dlp')
+const FFMPEG = (() => {
+  try { return require('ffmpeg-static') } catch { return null }
+})()
 
 function runYtDlp(args) {
   return new Promise((resolve, reject) => {
@@ -73,9 +76,10 @@ app.post('/api/download', async (req, res) => {
   const outTemplate = path.join(tmpDir, '%(title)s.%(ext)s')
 
   try {
+    const ffmpegArgs = FFMPEG ? ['--ffmpeg-location', path.dirname(FFMPEG)] : []
     const args = audioOnly
-      ? ['-f', 'bestaudio', '-x', '--audio-format', 'mp3', '-o', outTemplate, '--no-playlist', url]
-      : ['-f', `${formatId}+bestaudio/best`, '-o', outTemplate, '--no-playlist', '--merge-output-format', 'mp4', url]
+      ? ['-f', 'bestaudio', '-x', '--audio-format', 'mp3', ...ffmpegArgs, '-o', outTemplate, '--no-playlist', url]
+      : ['-f', `${formatId}+bestaudio/best`, ...ffmpegArgs, '-o', outTemplate, '--no-playlist', '--merge-output-format', 'mp4', url]
 
     await new Promise((resolve, reject) => {
       const proc = spawn(YT_DLP, args)
