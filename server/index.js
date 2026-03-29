@@ -76,7 +76,7 @@ app.post('/api/download', async (req, res) => {
   const outTemplate = path.join(tmpDir, '%(title)s.%(ext)s')
 
   try {
-    const ffmpegArgs = FFMPEG ? ['--ffmpeg-location', path.dirname(FFMPEG)] : []
+    const ffmpegArgs = FFMPEG ? ['--ffmpeg-location', FFMPEG] : []
     const args = audioOnly
       ? ['-f', 'bestaudio', '-x', '--audio-format', 'mp3', ...ffmpegArgs, '-o', outTemplate, '--no-playlist', url]
       : ['-f', `${formatId}+bestaudio/best`, ...ffmpegArgs, '-o', outTemplate, '--no-playlist', '--merge-output-format', 'mp4', url]
