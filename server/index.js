@@ -85,10 +85,9 @@ app.post('/api/download', async (req, res) => {
 
   try {
     const ffmpegArgs = FFMPEG ? ['--ffmpeg-location', FFMPEG] : []
-    console.log('yt-dlp args:', [...ffmpegArgs, '-f', formatId])
     const args = audioOnly
       ? ['-f', 'bestaudio', '-x', '--audio-format', 'mp3', ...ffmpegArgs, '-o', outTemplate, '--no-playlist', url]
-      : ['-f', `${formatId}+bestaudio/best`, ...ffmpegArgs, '-o', outTemplate, '--no-playlist', '--merge-output-format', 'mp4', url]
+      : ['-f', `${formatId}+bestaudio/${formatId}/best`, ...ffmpegArgs, '-o', outTemplate, '--no-playlist', '--merge-output-format', 'mp4', url]
 
     await new Promise((resolve, reject) => {
       const proc = spawn(YT_DLP, args)
