@@ -105,7 +105,7 @@ app.post('/api/download', async (req, res) => {
 })
 
 if (fs.existsSync(DIST)) {
-  app.get('*', (_req, res) => res.sendFile(path.join(DIST, 'index.html')))
+  app.get('/{*path}', (_req, res) => res.sendFile(path.join(DIST, 'index.html')))
 }
 
 const PORT = process.env.PORT || 3001
