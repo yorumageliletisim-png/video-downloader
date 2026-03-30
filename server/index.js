@@ -88,6 +88,22 @@ app.post('/api/download', async (req, res) => {
   const { url, formatId, audioOnly } = req.body
   if (!url) return res.status(400).json({ error: 'URL gerekli' })
 
+  try {
+    if (!audioOnly) {
+      const ytArgs = isYoutube(url)
+        ? ['--extractor-args', 'youtube:player_client=ios,android', '--no-check-certificates']
+        : []
+      const directUrl = await runYtDlp([
+        '--get-url', '-f', formatId || 'best',
+        '--no-playlist', ...ytArgs, url,
+      ])
+      const cleanUrl = directUrl.trim().split('\n')[0]
+      if (cleanUrl && cleanUrl.startsWith('http')) {
+        return res.json({ directUrl: cleanUrl })
+      }
+    }
+  } catch {}
+
   const tmpDir = fs.mkdtempSync(path.join(os.tmpdir(), 'vdl-'))
   const outTemplate = path.join(tmpDir, '%(title)s.%(ext)s')
 

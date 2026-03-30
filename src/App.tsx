@@ -108,10 +108,20 @@ export default function App() {
     setDownloading(formatId)
     setDownloaded(null)
     try {
-      const res = await axios.post('/api/download', { url: url.trim(), formatId }, { responseType: 'blob' })
-      const cd = res.headers['content-disposition']
+      const res = await axios.post('/api/download', { url: url.trim(), formatId })
+      if (res.data.directUrl) {
+        const a = document.createElement('a')
+        a.href = res.data.directUrl
+        a.download = `${videoInfo.title}.mp4`
+        a.target = '_blank'
+        a.click()
+        setDownloaded(formatId)
+        return
+      }
+      const res2 = await axios.post('/api/download', { url: url.trim(), formatId }, { responseType: 'blob' })
+      const cd = res2.headers['content-disposition']
       const filename = cd ? cd.split('filename=')[1]?.replace(/"/g, '') || 'video.mp4' : 'video.mp4'
-      const blobUrl = window.URL.createObjectURL(new Blob([res.data]))
+      const blobUrl = window.URL.createObjectURL(new Blob([res2.data]))
       const a = document.createElement('a')
       a.href = blobUrl
       a.download = filename
