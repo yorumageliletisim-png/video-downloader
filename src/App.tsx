@@ -84,6 +84,10 @@ export default function App() {
 
   const handleFetch = async () => {
     if (!url.trim()) return
+    if (url.includes('youtube.com') || url.includes('youtu.be')) {
+      setError('YouTube desteği yakında eklenecek. Şimdilik Instagram, TikTok, Twitter, Vimeo ve daha fazlasını kullanabilirsiniz.')
+      return
+    }
     setLoading(true)
     setError('')
     setVideoInfo(null)
@@ -258,8 +262,10 @@ export default function App() {
         {error && (
           <div style={{
             display: 'flex', alignItems: 'flex-start', gap: '10px',
-            background: 'rgba(239,68,68,0.1)', border: '1px solid rgba(239,68,68,0.3)',
-            color: '#f87171', borderRadius: '12px', padding: '12px 14px', marginBottom: '14px',
+            background: error.includes('yakında') ? 'rgba(234,179,8,0.1)' : 'rgba(239,68,68,0.1)',
+            border: `1px solid ${error.includes('yakında') ? 'rgba(234,179,8,0.3)' : 'rgba(239,68,68,0.3)'}`,
+            color: error.includes('yakında') ? '#facc15' : '#f87171',
+            borderRadius: '12px', padding: '12px 14px', marginBottom: '14px',
             fontSize: 'clamp(12px, 3vw, 14px)', lineHeight: 1.5,
           }}>
             <AlertCircle size={16} style={{ flexShrink: 0, marginTop: '2px' }} />
